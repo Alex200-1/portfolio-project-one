@@ -1,0 +1,159 @@
+create database dbmtn_ticket;
+
+create table tblrole
+(
+	roleid varchar(50) not null primary key,
+	rolename varchar(50),
+	status varchar(50)
+);
+create table tbladmin
+(
+	adminid varchar(50) not null primary key,
+	name varchar(50),
+	email varchar(50),
+	password varchar(50),
+	phone varchar(50)
+);
+
+create table tbltourleader
+(
+	tourleaderid varchar(50) not null PRIMARY KEY,
+	tourleadername varchar(50),
+	address varchar(100),
+	phone varchar(50),
+	email varchar(50)
+);
+
+create table tbltourpackage
+(
+	tourpackageid varchar(50) not null PRIMARY KEY,
+	tourpackagename varchar(50),
+	description varchar(100),
+);
+
+create table tblhotel
+(
+	hotelid varchar(50) not null PRIMARY KEY,
+	hotelname varchar(50),
+	status varchar(50)
+);
+
+create table tblschedule
+(
+	scheduleid varchar(50) not null PRIMARY KEY,
+	datefrom varchar(50),
+	dateto varchar(50),
+	maxpassenger varchar(50),
+	noofavailable varchar(50),
+	price int,
+	tourpackageid varchar(50),
+	hotelid varchar(50),
+	tourleaderid varchar(50),
+	description varchar(100),
+	scheduleimage varchar(500),
+	vote int,	
+	foreign key (tourpackageid) REFERENCES tbltourpackage(tourpackageID),
+	foreign key (hotelid) REFERENCES tblhotel(hotelid),
+	foreign key (tourleaderid) REFERENCES tbltourleader(tourleaderid)
+);
+=========
+drop table tblcustomer;
+create table tblcustomer
+(
+	customerid varchar(50) not null primary key,
+	name varchar(50),
+	email varchar(50),
+	password varchar(50),
+	phone varchar(50),
+	nrc varchar(50),
+	address varchar(500)
+);
+
+drop table tblfeedback;
+create table tblfeedback
+(
+	feedbackid varchar(50) not null primary key,
+	date varchar(50),
+	bookingid varchar(50),
+	feedback varchar(500)
+);
+=========
+
+DROP table tblpaymenttype;
+DROP TABLE tblpayment;
+DROP TABLE tblbookingdetail;
+DROP table tblbooking;
+
+create table tblpaymenttype
+(
+	paymenttypeid varchar(50)  not null PRIMARY KEY,
+	paymenttype varchar(50)	
+);
+create table tblbooking
+(
+	bookingid varchar(50)  not null PRIMARY KEY ,
+	bookingdate varchar(50),
+	customerid varchar(50),
+	totalamount int,
+	paymenttypeid varchar(50),
+	status varchar(50)
+);
+
+create table tblpayment
+(
+	paymentid varchar(50)  not null PRIMARY KEY,
+	paymentdate varchar(50),
+	bookingid varchar(50)	,
+	totalamount int
+);
+
+
+create table tblbookingdetail
+(
+	bookingid varchar(50) ,
+	scheduleid varchar(50) ,
+	price int,
+	amount int,
+	primary key (bookingid,scheduleid),
+	foreign key (bookingid) REFERENCES tblbooking(bookingid),
+	foreign key (scheduleid) REFERENCES tblschedule(scheduleid)
+);
+
+drop table tblvoting;
+create table tblvoting
+(
+	votingid varchar(50) not null primary key,
+	customerid varchar(50),
+	scheduleid varchar(50),
+	votingdate varchar(50),
+	voting int,
+	foreign key (scheduleid) REFERENCES tblschedule(scheduleid),
+	foreign key (customerid) REFERENCES tblcustomer(customerid)
+);
+
+=========
+view
+
+DROP view qry_booking;
+CREATE view qry_booking As
+SELECT b.bookingid, b.bookingdate,c.customerid,c.name,c.phone,c.email,b.status,s.scheduleid,s.datefrom,s.dateto, s.price, tp.tourpackagename, bd.noofpeople,bd.amount
+FROM tblbooking b, tblbookingdetail bd, tblcustomer c, tbltourpackage tp, tblschedule s
+WHERE b.bookingid=bd.bookingid
+AND bd.scheduleid=s.scheduleid
+AND s.tourpackageid=tp.tourpackageid
+AND c.customerid=b.customerid;
+
+
+DROP view qry_feedback;
+CREATE view qry_feedback As
+SELECT f.feedbackid,b.bookingid, b.bookingdate,c.customerid,c.name,c.phone,c.email,b.status,s.scheduleid,s.datefrom,s.dateto, s.price, tp.tourpackagename, bd.noofpeople,bd.amount, f.date, f.feedback
+FROM tblfeedback f, tblbooking b, tblbookingdetail bd, tblcustomer c, tbltourpackage tp, tblschedule s
+WHERE b.bookingid=bd.bookingid
+AND bd.scheduleid=s.scheduleid
+AND s.tourpackageid=tp.tourpackageid
+AND c.customerid=b.customerid
+AND f.bookingid=b.bookingid;
+
+
+
+
